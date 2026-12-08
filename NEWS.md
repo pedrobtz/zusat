@@ -1,4 +1,4 @@
-# zusat 0.1.0
+# zusat (development version)
 
 * First release. Solves Boolean satisfiability problems with a bundled
   copy of the CaDiCaL solver, so no external solver is required.
