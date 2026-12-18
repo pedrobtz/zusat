@@ -11,18 +11,6 @@
 # elimredundant and sub0 are satisfiable feature tests that ship without one,
 # and inferring that way reports three false failures.
 
-corpus_dir <- function() {
-  system.file("extdata", "cadical", package = "zusat")
-}
-
-read_expectations <- function() {
-  path <- file.path(corpus_dir(), "expected.tsv")
-  if (!file.exists(path)) {
-    return(NULL)
-  }
-  utils::read.delim(path, stringsAsFactors = FALSE)
-}
-
 test_that("the vendored corpus is present and self-consistent", {
   expected <- read_expectations()
   skip_if(is.null(expected), "corpus not installed")

@@ -5,11 +5,6 @@
 # not something the package can depend on being installed, so that check is
 # skipped unless one is on the PATH.
 
-drat_trim <- function() {
-  found <- Sys.which("drat-trim")
-  if (nzchar(found)) found else NULL
-}
-
 test_that("a refutation is written and ends with the empty clause", {
   path <- tempfile(fileext = ".drat")
 

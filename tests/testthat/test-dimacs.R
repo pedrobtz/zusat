@@ -1,9 +1,3 @@
-write_lines_to_temp <- function(...) {
-  path <- tempfile(fileext = ".cnf")
-  writeLines(c(...), path)
-  path
-}
-
 test_that("a plain DIMACS file round-trips", {
   clauses <- list(c(1, 2), c(-1, 3), c(-2, -3))
   path <- tempfile(fileext = ".cnf")
