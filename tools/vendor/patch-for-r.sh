@@ -127,6 +127,28 @@ perl -pi -e '
   s/^  int fd = fileno \(f\);$/  int fd = fileno (f);/;
 ' "$DEST/terminal.cpp"
 
+# --------------------------------------- flags.hpp: initialise every flag
+# Flags () leaves two one-bit fields unset, blockable and
+# factored_but_on_reconstruction_stack. Neither is read before it is written,
+# but factored_but_on_reconstruction_stack shares a byte with status, which
+# the compiler tests by masking that byte, so valgrind reports "Conditional
+# jump or move depends on uninitialised value(s)" in External::internalize on
+# every clause, assumption and constraint (the zusat-into-zusmt pre-flight,
+# 30 December 2026). Upstream rel-3.1.1 initialises the field, renamed
+# factored, and drops blockable; this rule refuses to run once the field is
+# gone, so the bump that brings the fix also drops the rule.
+grep -q 'factored_but_on_reconstruction_stack' "$DEST/flags.hpp" || {
+  echo "patch-for-r: flags.hpp has no factored_but_on_reconstruction_stack; drop this rule" >&2
+  exit 1
+}
+perl -0777 -pi -e '
+  s/(    seen = keep = poison = removable = shrinkable = added = sweep =\n)        backbone1 = backbone0 = false;/$1        blockable = factored_but_on_reconstruction_stack = backbone1 =\n        backbone0 = false;/
+' "$DEST/flags.hpp"
+grep -q 'blockable = factored_but_on_reconstruction_stack = backbone1 =' "$DEST/flags.hpp" || {
+  echo "patch-for-r: could not initialise the flags in flags.hpp" >&2
+  exit 1
+}
+
 # ------------------------------------------------------------------ guard
 # A substitution that stops matching is how this script fails quietly, so
 # assert the end state instead of trusting the rewrite.
