@@ -16,6 +16,10 @@ jobs:
     with:
       vendor-dir: src/cadical
       verify: tools/vendor/verify
+      # A change to a patch rule re-vendors the same upstream ref, so it
+      # changes the tree and the checksums but not the manifest; r-actions'
+      # `|` alternatives exist for this. A hand edit still fails: it changes
+      # neither the manifest nor the patch script.
       must-update: |
-        tools/vendor/manifest.tsv
+        tools/vendor/manifest.tsv | tools/vendor/patch-for-r.sh
         tools/vendor/checksums.sha256
