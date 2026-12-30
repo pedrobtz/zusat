@@ -16,20 +16,9 @@ name: native-checks
 permissions: read-all
 
 jobs:
-  sanitizers:
-    uses: pedrobtz/r-actions/.github/workflows/sanitizers.yml@v1
-    with:
-      asan: true
-      profile: auto
-      # The flag zusmt's caller sets, which the merged package keeps for
-      # OpenSMT's `data[0]` clauses; the pre-flight runs what the move will.
-      gcc-ubsan-flags: -fno-sanitize=bounds-strict
-
+  # Second pass, with zusat#30: valgrind only (the rest was green).
   valgrind:
     uses: pedrobtz/r-actions/.github/workflows/valgrind.yml@v1
     with:
       profile: auto
       timeout-minutes: 90
-
-  lto:
-    uses: pedrobtz/r-actions/.github/workflows/lto.yml@v1
