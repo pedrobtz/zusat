@@ -1,6 +1,11 @@
+# PRE-FLIGHT ONLY -- this branch is never merged.
+#
+# The zusat-into-zusmt merge (pedrobtz/packages rfcs/plans/merge-zusat-zusmt.md,
+# decision 11) runs CaDiCaL under UBSan, ASan, valgrind and LTO for the first
+# time. This branch dispatches those checks against zusat as it is, so any
+# finding is fixed on zusat's main before the move rather than turning the
+# move's full run red. rchk and gctorture are left out: main runs them.
 on:
-  # No `push:`: a pull request already checks its merge with main,
-  # and the schedule checks main (r-actions README, "Pushes to main").
   schedule:
     - cron: "41 19 * * 0"
   workflow_dispatch:
@@ -11,15 +16,20 @@ name: native-checks
 permissions: read-all
 
 jobs:
-  # src/zusat.c hand-writes the PROTECT/UNPROTECT balance around every SEXP
-  # it allocates. rchk proves that statically; gctorture exercises it.
-  rchk:
-    uses: pedrobtz/r-actions/.github/workflows/rchk.yml@v1
-
-  gctorture:
-    uses: pedrobtz/r-actions/.github/workflows/gctorture.yml@v1
+  sanitizers:
+    uses: pedrobtz/r-actions/.github/workflows/sanitizers.yml@v1
     with:
-      # The suite is small (24 assertions), but a pigeonhole solve between
-      # collections is not: step 20 would spend the budget inside CaDiCaL
-      # rather than across R allocations.
-      step: 100
+      asan: true
+      profile: auto
+      # The flag zusmt's caller sets, which the merged package keeps for
+      # OpenSMT's `data[0]` clauses; the pre-flight runs what the move will.
+      gcc-ubsan-flags: -fno-sanitize=bounds-strict
+
+  valgrind:
+    uses: pedrobtz/r-actions/.github/workflows/valgrind.yml@v1
+    with:
+      profile: auto
+      timeout-minutes: 90
+
+  lto:
+    uses: pedrobtz/r-actions/.github/workflows/lto.yml@v1
